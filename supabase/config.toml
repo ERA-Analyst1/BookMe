@@ -1,0 +1,36 @@
+project_id = "book-me"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "25MiB"
+
+[auth]
+enabled = true
+site_url = "bookme://"
+additional_redirect_urls = ["bookme://", "exp://127.0.0.1:8081"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+# For the MVP, users can sign in immediately after signing up. Turn this on for production.
+enable_confirmations = false
+
+[functions.transcribe]
+verify_jwt = true
+
+[functions.write-chapter]
+verify_jwt = true
