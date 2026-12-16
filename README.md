@@ -126,6 +126,24 @@ npx expo start
 
 Scan the QR code with Expo Go (Android) or the Camera app (iOS). Press `a` / `i` for an emulator.
 
+### 7. Build an installable Android APK
+
+The Supabase URL and anon key are baked into the app at build time. An APK built without them
+opens on a "Backend not configured" screen.
+
+**GitHub Actions (no local Android SDK needed):** add the repository secrets
+`EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Then run the **Android APK**
+workflow from the Actions tab, or push to `main`. Download `app-release.apk` from the run's
+`BookMe-apk` artifact.
+
+**EAS (Expo cloud):** `npx eas-cli login`, then `npx eas-cli build -p android --profile preview`.
+
+**Locally** (needs JDK 17 and the Android SDK/NDK):
+`npx expo prebuild --platform android`, then `cd android && ./gradlew assembleRelease`.
+
+The release APK is signed with the debug keystore, so it is fine for sideloading but not for
+the Play Store. Use `--profile production` with EAS for a store build.
+
 ## Using Book Me
 
 1. Create an account and sign in.

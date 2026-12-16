@@ -1,0 +1,39 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, era-analyst1-book-me-mvp-app]
+    paths-ignore: ['**.md', 'supabase/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Set these as repository secrets; without them the APK shows "Backend not configured".
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          CI: '1'
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BookMe-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
